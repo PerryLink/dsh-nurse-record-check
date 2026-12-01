@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-nurse-record-check-hero-en-dark.webp">
-  <img src="docs/assets/dsh-nurse-record-check-hero-en-light.webp" width="100%" alt="dsh-nurse-record-check banner: left, the plugin name and its value; right, a nursing record sheet where REC-0002 has no recorder and is marked NR-001 error, and the fall-risk and pressure-ulcer assessment forms are missing (NR-009 warn ×2); below, the NR-001 finding card (found / expected / basis, citing Article 14) and the skipped drawer (NR-008 maxAfterAdmission and NR-012 intervalHours unset, 10 skipped); the sample run is 3 issues (1 error / 2 warn); an empty issue list is never a pass, and the verdict stays human.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-en-light.webp" width="100%" alt="dsh-nurse-record-check banner: left, the plugin name and its value; right, a nursing record sheet where REC-0002 has no recorder and is marked NR-001 error, and the fall-risk and pressure-ulcer assessment forms are missing (NR-009 warn ×2); below, the NR-001 finding card (found / expected / basis, citing Article 14) and the skipped drawer (NR-008 maxAfterAdmission and NR-012 intervalHours unset, 10 skipped); the sample run is 3 issues (1 error / 2 warn); an empty issue list is never a pass, and the verdict stays human.">
 </picture>
 
 # dsh-nurse-record-check
@@ -42,8 +42,8 @@ dsh plugin --profile <name> add dsh-nurse-record-check
 `dsh-nurse-record-check` reads a machine-readable export of one inpatient episode — nursing entries, medical orders and completed assessment forms — and checks the timeliness, sign-off and assessment-form record of that nursing documentation, reporting literal mismatches against cited clauses: whether every nursing entry leaves a traceable recorder and a time, whether every date and time is written in 24-hour form and can be parsed, whether a rescue record's time is precise to the minute and its note is written up within 6 hours of the rescue ending, whether a temporary order carries an execution time and the executing nurse's signature, whether a cancelled order records its cancellation, whether the first nursing assessment and the documentation frequency meet the thresholds the institution configures, whether fall-risk and pressure-injury assessment forms are on file, and whether the rounds interval matches the graded-nursing guidance for the care level the record states. A check that cannot run is listed in `skipped` instead of passing. The rule pack is data, not code: replacing `rules/nurse-record.yaml` switches the rule set, and the loader rejects a pack whose excerpts are not verbatim or whose severity overstates its basis. The check core is a pure function — no network, no model call; you hand it the material and the original is never modified. Day-to-day checking needs no command line: hand the material to the `nurse_record_check` tool in a session.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-nurse-record-check-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-nurse-record-check-flow-v5-light.svg" width="100%" alt="dsh-nurse-record-check structure: twelve rules in a matrix against four input surfaces (records, orders, assessments, episode), with a vertical bus per surface and a dot wherever a rule actually reads that collection; the right rail gives the evidence-kind ceiling (direct ≤ error, principle ≤ warn, institutional ≤ info), the two thresholds that ship empty (NR-008 maxAfterAdmission, NR-012 intervalHours) and the citation base (8 documents, 20 verbatim excerpts); the bottom rail is the report contract: issues carry ruleId / severity / locator / found / expected / basis, skipped checks carry a reason, and an empty issue list is never a pass.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-flow-v5-light.svg" width="100%" alt="dsh-nurse-record-check structure: twelve rules in a matrix against four input surfaces (records, orders, assessments, episode), with a vertical bus per surface and a dot wherever a rule actually reads that collection; the right rail gives the evidence-kind ceiling (direct ≤ error, principle ≤ warn, institutional ≤ info), the two thresholds that ship empty (NR-008 maxAfterAdmission, NR-012 intervalHours) and the citation base (8 documents, 20 verbatim excerpts); the bottom rail is the report contract: issues carry ruleId / severity / locator / found / expected / basis, skipped checks carry a reason, and an empty issue list is never a pass.">
 </picture>
 
 ## Three-step setup
@@ -133,7 +133,7 @@ Search for the Medical Record QC Suite in WorkBuddy / Coze — this check is one
 
 ## Examples
 
-![dsh-nurse-record-check: real terminal run](docs/assets/dsh-nurse-record-check-demo.gif)
+![dsh-nurse-record-check: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-demo.gif)
 
 *Animated replay of a real run recorded in this repository.*
 
