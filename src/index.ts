@@ -78,6 +78,7 @@ async function readMaterial(file: string | undefined, material: string | undefin
 export function apply(ctx: Context, config: ConfigShape): () => void {
   return ctx.tools.register(
     defineTool({
+      deferLoading: true,
       name: TOOL_NAME,
       description:
         '按声明的规则库核对护理记录的时限、签名与评估表记录，输出逐条差异与条款依据。' +
