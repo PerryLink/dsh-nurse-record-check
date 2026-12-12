@@ -11,7 +11,7 @@
 
 Um verificador local para serviços de enfermagem e enfermeiras-chefes: lê uma exportação estruturada de registos de enfermagem, ordens médicas e formulários de avaliação, verifica prazos, assinaturas e conservação de formulários contra um pacote de regras versionado, e apenas lista diferenças — nunca um veredicto de conformidade.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
