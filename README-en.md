@@ -7,7 +7,7 @@
 
 # dsh-nurse-record-check
 
-Current version `0.2.20`.
+Current version `0.2.21`.
 
 **Turn one inpatient episode's nursing records into a line-by-line list of reviewable differences — each one naming the clause it comes from.**
 
@@ -133,9 +133,9 @@ Search for the Medical Record QC Suite in WorkBuddy / Coze — this check is one
 
 ## Examples
 
-![dsh-nurse-record-check: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-demo.gif)
+![dsh-nurse-record-check: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 The set below is the example set: the first block is the detailed walkthrough, the table covers common questions. The examples come from the plugin's own test fixtures — not mockups.
 
