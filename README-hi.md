@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-en-light.webp" width="100%" alt="dsh-nurse-record-check बैनर: बाईं ओर प्लगइन का नाम और मूल्य; दाईं ओर नर्सिंग रिकॉर्ड शीट जिसमें REC-0002 पर हस्ताक्षर करने वाली नर्स नहीं है और उसे NR-001 error के रूप में चिह्नित किया गया है, तथा फ़ॉल-रिस्क और प्रेशर-अल्सर मूल्यांकन फ़ॉर्म मौजूद नहीं हैं (NR-009 warn ×2); नीचे NR-001 निष्कर्ष कार्ड (found / expected / basis, उद्धृत अनुच्छेद 14 के साथ) और skipped दराज़ (NR-008 maxAfterAdmission और NR-012 intervalHours कॉन्फ़िगर नहीं, 10 skipped); नमूना रन में 3 अंतर (1 error / 2 warn); खाली अंतर-सूची स्वीकृति नहीं है और अंतिम निर्णय समीक्षक का है।">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png" width="100%" alt="dsh-nurse-record-check का वास्तविक टूल-परिणाम कार्ड: DeepSeek Harness Web UI में nurse_record_check कॉल खुला हुआ, उसके इनपुट आर्ग्युमेंट और टूल की वास्तविक आउटपुट रिपोर्ट">
+
+<sub>वास्तविक स्क्रीनशॉट (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): <code>nurse_record_check</code> टूल-परिणाम का Web UI रेंडर — इनपुट में शामिल नर्सिंग-रिकॉर्ड YAML नमूने का निरपेक्ष पाथ और आउटपुट में टूल की वास्तविक Markdown जाँच रिपोर्ट (NR-001 error: [REC-0002] में हस्ताक्षरकर्ता नर्स का पहचानकर्ता नहीं; NR-009 warn: गिरने का जोखिम-मूल्यांकन फ़ॉर्म और दबाव-घाव जोखिम-मूल्यांकन फ़ॉर्म का अभिलेख नहीं; 10 जाँचें कारण सहित "नहीं चला" में)। सत्र वास्तविक टूल-आउटपुट से बनाए fixture से लोड हुआ, कोई mockup नहीं।</sub>
 
 # dsh-nurse-record-check
+
+वर्तमान संस्करण `0.2.22`।
 
 **एक भर्ती प्रकरण के नर्सिंग रिकॉर्ड को पंक्ति-दर-पंक्ति समीक्षा योग्य अंतरों की सूची में बदलें — हर अंतर के साथ उसका उद्धृत खंड।**
 
@@ -368,6 +369,8 @@ pnpm pack                         # प्रकाशित tarball
 | `rules/evidence/` | हर उद्धरण का सत्यापन अभिलेख |
 | `tests/fixtures/<RULE>/` | प्रति नियम अनुरूप/उल्लंघन फ़िक्स्चर जोड़े |
 | `samples/quickstart/` | एक मिनट का ऑफ़लाइन नमूना |
+
+README का hero अब **वास्तविक टूल-परिणाम स्क्रीनशॉट** है, `docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png`: शामिल `samples/quickstart` नमूने पर टूल का वास्तविक आउटपुट `make-session.mjs` से होस्ट द्वारा सत्यापित v4 सत्र fixture बनाया गया, अलग `DSH_HOME` में DSH v0.3.0-rc.1 Web UI ने उसे रेंडर किया और Playwright से स्क्रीनशॉट लिया गया (2026-12-13; कैप्चर पाइपलाइन: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md))। पुराने प्रोग्रामेटिक hero, फ़्लो डायग्राम और डेमो चित्र बाहरी लिंक के लिए `docs/assets/` में बने रहते हैं।
 
 README की छवियाँ [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) से क्रमादेशित रूप से बनती हैं (स्थानीयकृत hero के लिए Pillow, संरचना आरेख के लिए हाथ से लिखा SVG) और बिना जोखिम दोबारा चलाई जा सकती हैं। प्लगइन में UI नहीं है; आरेख कमांड-सतह टोकन, नियम/फ़ील्ड पहचानकर्ता और संक्षिप्त अंग्रेज़ी टिप्पणियाँ इस्तेमाल करता है। स्क्रिप्ट CJK फ़ॉन्ट खोजती है और खाली डिब्बे बनाने के बजाय त्रुटि के साथ रुक जाती है।
 

@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-zh-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-zh-light.webp" width="100%" alt="dsh-nurse-record-check 横幅：左侧是插件名与价值说明；右侧是一张护理记录单，两条一般护理记录中 REC-0002 缺记录人，被标为 NR-001 error；跌倒与压力性损伤评估表未留存，标为 NR-009 warn ×2；下方是 NR-001 判定卡（found / expected / basis 与所引第十四条）和 skipped 抽屉（NR-008 maxAfterAdmission 与 NR-012 intervalHours 未配置，共 10 条）；本次样例 3 条差异（error 1 / warn 2），空 issues 不等于通过，结论留给审核人。">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png" width="100%" alt="dsh-nurse-record-check 真实工具结果卡片：DeepSeek Harness Web UI 中 nurse_record_check 工具调用展开后的输入参数与真实输出报告">
+
+<sub>真实截图（2026-12-13，DSH <code>dsh-v0.3.0-rc.1</code>）：Web UI 对 <code>nurse_record_check</code> 工具结果的真实渲染——输入是自带样例护理记录 YAML 的绝对路径，输出是工具真实返回的 Markdown 核对报告（NR-001 error：[REC-0002] 记录无签名护士标识；NR-009 warn：材料中无「跌倒/坠床风险评估」与「压疮（压力性损伤）风险评估」表单记录；10 项检查列入未执行并给出原因）。会话由真实工具输出构造成 fixture，再交给宿主读取与渲染，非示意图。</sub>
 
 # dsh-nurse-record-check
 
-当前版本 `0.2.21`。
+当前版本 `0.2.22`。
 
 **把一次住院的护理记录核对成一份逐条可复核的差异清单——每条都写明所引条款。**
 
@@ -370,6 +369,8 @@ pnpm pack                         # 发布 tarball
 | `rules/evidence/` | 每条引用的条款核验记录 |
 | `tests/fixtures/<RULE>/` | 每条规则配对的合规/违规夹具 |
 | `samples/quickstart/` | 一分钟离线样例 |
+
+README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png`：工具在 `samples/quickstart` 自带样例上的真实输出经 `make-session.mjs` 构造成宿主校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
 
 配图由 [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) 程序化生成（Pillow 生成本地化 hero、手写 SVG 画结构图），可重复执行；本插件无 UI，结构图只用命令面 token、规则/字段标识与简短英文注记。脚本会探测 CJK 字体，缺字体时报错退出而不是渲染成方块。
 

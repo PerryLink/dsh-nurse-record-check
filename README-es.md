@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-hero-en-light.webp" width="100%" alt="Banner de dsh-nurse-record-check: a la izquierda, el nombre y su valor; a la derecha, una hoja de registro de enfermería donde REC-0002 no tiene profesional firmante y se marca como NR-001 error, y faltan los formularios de riesgo de caídas y de úlceras por presión (NR-009 warn ×2); debajo, la tarjeta de hallazgo NR-001 (found / expected / basis, con el artículo 14 citado) y el cajón skipped (NR-008 maxAfterAdmission y NR-012 intervalHours sin configurar, 10 omitidas); la ejecución de ejemplo da 3 diferencias (1 error / 2 warn); una lista de diferencias vacía no es un aprobado y la decisión queda en manos de la persona revisora.">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de dsh-nurse-record-check: la llamada nurse_record_check expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y el informe de salida real">
+
+<sub>Captura real (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): representación de la interfaz web del resultado de <code>nurse_record_check</code> — la ruta absoluta de la muestra YAML de registros de enfermería incluida como entrada y el informe Markdown real de la herramienta como salida (NR-001 error: [REC-0002] no tiene identificador de enfermera firmante; NR-009 warn: no hay registro de formulario de valoración de riesgo de caídas ni de úlceras por presión; 10 comprobaciones figuran como no ejecutadas con su motivo). La sesión es un fixture construido a partir de la salida real de la herramienta y cargado por el host, no un mockup.</sub>
 
 # dsh-nurse-record-check
+
+Versión actual `0.2.22`.
 
 **Convierte el registro de enfermería de un episodio de hospitalización en una lista de diferencias revisables línea por línea, cada una con la cláusula que la respalda.**
 
@@ -368,6 +369,8 @@ Para refrescar el kit compartido cuando haga falta: `node ../scripts/sync-shared
 | `rules/evidence/` | registro de verificación de cada cita |
 | `tests/fixtures/<RULE>/` | fixtures emparejados conforme/infractor por regla |
 | `samples/quickstart/` | ejemplo sin conexión de un minuto |
+
+El hero del README es ahora una **captura real de la tarjeta de resultado de la herramienta**, `docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png`: la salida real de la herramienta sobre la muestra incluida en `samples/quickstart` se convirtió con `make-session.mjs` en una sesión fixture v4 validada por el host, la renderizó la interfaz web de DSH v0.3.0-rc.1 en un `DSH_HOME` aislado y se capturó con Playwright (2026-12-13; tubería de captura: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). Los banners hero antiguos generados, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
 
 Las imágenes del README se generan con [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) (Pillow para el hero localizado y SVG escrito a mano para el diagrama de estructura) y se pueden reejecutar sin riesgo. El plugin no tiene UI; el diagrama usa tokens de la superficie de comandos, identificadores de reglas/campos y anotaciones breves en inglés. El script detecta la fuente CJK y aborta en lugar de dibujar cajas vacías.
 
