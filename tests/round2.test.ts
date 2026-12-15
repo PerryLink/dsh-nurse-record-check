@@ -58,7 +58,44 @@ describe('round 2: warnings, guard and NR-006 delay limit', () => {
     const view = buildView({ ...report, target: '不合规材料', warnings: ['材料含违规字样'] })
     expect(view.markdown).toContain('不合规材料')
     expect(view.warnings).toEqual(['材料含违规字样'])
+    const materialProbe = {
+      id: 'material-probe',
+      ruleId: 'PROBE-002',
+      severity: 'warn' as const,
+      locator: {},
+      found: '材料原文含违规字样',
+      expected: '字段应填写',
+      basis: '依据说明',
+    }
+    const materialView = buildView({ ...report, issues: [...report.issues, materialProbe] })
+    expect(materialView.markdown).toContain('材料原文含违规字样')
+    const authorProbe = {
+      id: 'author-probe',
+      ruleId: 'PROBE-001',
+      severity: 'warn' as const,
+      locator: {},
+      found: '材料原文',
+      expected: '该材料构成违规',
+      basis: '探针',
+    }
+    expect(() => buildView({ ...report, issues: [...report.issues, authorProbe] })).toThrow(/forbidden/)
     expect(() => buildView({ ...report, plugin: '违规插件' })).toThrow(/forbidden/)
+  })
+
+  it('appends skipNotes to disabled-rule skipped reasons like the other skipped entries', async () => {
+    const report = await runCheck(
+      parseMaterial(JSON.stringify(DELAYED_ORDER), 'inline'),
+      await loadPack(),
+      {
+        plugin: 'dsh-nurse-record-check',
+        checkedAt: '2026-12-14T00:00:00.000Z',
+        disabledRules: ['NR-001'],
+        onlyRules: [],
+        skipNotes: '本机构实施细则',
+      },
+    )
+    const disabled = report.skipped.find((entry) => entry.rule === 'NR-001')
+    expect(disabled?.reason).toContain('本机构实施细则')
   })
 
   it('leaves the NR-006 delay limit off unless configured', async () => {

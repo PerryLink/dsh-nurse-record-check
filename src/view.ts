@@ -109,11 +109,12 @@ export function buildView(report: Report): ReportView {
   lines.push('')
   lines.push(DISCLAIMER)
 
-  // Guard the renderer's own fixed wording only. Issue/material/skipped/warning
-  // text is produced from the input and must not be rejected here: a legitimate
+  // Guard plugin/rule-authored wording only. Material-derived text (target,
+  // issue.found, warnings, locator) must not be rejected here: a legitimate
   // material may quote "违规" or "不合格" verbatim.
-  const generatedText = [
+  const authoredText = [
     `# ${report.plugin} 检查结果`,
+    report.rulesetVersion,
     '检查对象：|检查时间：|规则集版本：|统计：',
     '## 差异明细',
     '## 材料解析提示',
@@ -121,10 +122,12 @@ export function buildView(report: Report): ReportView {
     '本次执行的检查项未产生差异条目。',
     '规则集声明的全部检查项均已执行。',
     '依据：|条款：|建议核对：',
+    ...report.issues.flatMap((issue) => [issue.ruleId, issue.expected, issue.fix ?? '', issue.basis]),
+    ...report.skipped.flatMap((entry) => [entry.rule, entry.reason]),
     '---',
     DISCLAIMER,
   ].join('\n')
-  const hits = findForbiddenWording(generatedText)
+  const hits = findForbiddenWording(authoredText)
   if (hits.length > 0) {
     throw new Error(`buildView: forbidden adjudicating wording in generated text: ${hits.join(', ')}`)
   }

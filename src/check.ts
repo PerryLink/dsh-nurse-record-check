@@ -588,8 +588,8 @@ export function runCheck(input: NurseRecordInput, ruleset: Ruleset, options: Che
     checker.run(context)
   }
 
-  const skipped: Skipped[] = disabledAsSkipped(ruleset, [...disabled], '该规则在当前配置中被禁用')
   const withNote = (reason: string): string => (options.skipNotes === undefined ? reason : `${reason}；${options.skipNotes}`)
+  const skipped: Skipped[] = disabledAsSkipped(ruleset, [...disabled], withNote('该规则在当前配置中被禁用'))
   for (const [ruleId, reason] of base.skipReasons) {
     if (disabled.has(ruleId) || only.has(ruleId) === false && options.onlyRules.length > 0) continue
     skipped.push({ rule: ruleId, reason: withNote(reason) })
