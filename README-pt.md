@@ -6,7 +6,7 @@
 
 # dsh-nurse-record-check
 
-Versão atual `0.2.22`.
+Versão atual `0.2.23`.
 
 **Transforma o registo de enfermagem de um internamento numa lista de diferenças revisáveis linha a linha, cada uma com a cláusula que a sustenta.**
 
