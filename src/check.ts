@@ -250,7 +250,7 @@ function checkExecutionSignoff(context: RuleContext): void {
 function checkExecutionWindow(context: RuleContext): void {
   const ruleId = 'NR-006'
   const rule = ruleById(context.ruleset, ruleId)
-  const maxLag = paramNumber(rule, 'maxLagMinutes', 120)
+  const maxLag = paramNumber(rule, 'maxLagMinutes', 0)
   const candidates = context.input.orders.filter((order) => order.execution?.executedAt !== undefined)
   if (candidates.length === 0) {
     context.skip(ruleId, '材料中没有带执行时间的医嘱')
@@ -271,7 +271,7 @@ function checkExecutionWindow(context: RuleContext): void {
       )
       continue
     }
-    if (order.type === 'temporary' && minutes > maxLag) {
+    if (order.type === 'temporary' && maxLag > 0 && minutes > maxLag) {
       context.add(
         ruleId,
         locatorOfOrder(order),
@@ -297,13 +297,14 @@ function checkCancellation(context: RuleContext): void {
     const missing: string[] = []
     if (order.cancellation?.cancelledAt === undefined) missing.push('取消时间')
     if (order.cancellation?.reason === undefined) missing.push('取消原因')
+    if (order.cancellation?.nurseId === undefined) missing.push('取消人签名')
     if (missing.length === 0) continue
     context.add(
       ruleId,
       locatorOfOrder(order),
       `取消记录缺 ${missing.join('、')}`,
-      '取消的医嘱应记录取消时间与取消原因',
-      '补录取消信息；仅有执行状态而无取消记录时追溯困难',
+      '取消的医嘱应标注取消并签名，并记录取消时间与原因',
+      '补录取消信息与签名；仅有执行状态而无取消记录时追溯困难',
     )
   }
 }
@@ -538,19 +539,19 @@ function checkDocumentationFrequency(context: RuleContext): void {
   }
 }
 
-const CHECKERS: readonly ((context: RuleContext) => void)[] = [
-  checkSignatures,
-  checkTimestampReadable,
-  checkMinutePrecision,
-  checkRescueWindow,
-  checkExecutionSignoff,
-  checkExecutionWindow,
-  checkCancellation,
-  checkAdmissionAssessment,
-  checkRequiredAssessments,
-  checkRecordOrderConsistency,
-  checkRoundsInterval,
-  checkDocumentationFrequency,
+const CHECKERS: readonly { rules: readonly string[]; run: (context: RuleContext) => void }[] = [
+  { rules: ['NR-001'], run: checkSignatures },
+  { rules: ['NR-002'], run: checkTimestampReadable },
+  { rules: ['NR-003'], run: checkMinutePrecision },
+  { rules: ['NR-004'], run: checkRescueWindow },
+  { rules: ['NR-005'], run: checkExecutionSignoff },
+  { rules: ['NR-006'], run: checkExecutionWindow },
+  { rules: ['NR-007'], run: checkCancellation },
+  { rules: ['NR-008'], run: checkAdmissionAssessment },
+  { rules: ['NR-009'], run: checkRequiredAssessments },
+  { rules: ['NR-010'], run: checkRecordOrderConsistency },
+  { rules: ['NR-011'], run: checkRoundsInterval },
+  { rules: ['NR-012'], run: checkDocumentationFrequency },
 ]
 
 /**
@@ -573,19 +574,25 @@ export function runCheck(input: NurseRecordInput, ruleset: Ruleset, options: Che
   }
   const context: RuleContext = { ...base, add: makeAdd(base), skip: (ruleId, reason) => { base.skipReasons.set(ruleId, reason) } }
 
-  for (const checker of CHECKERS) checker(context)
+  const active = (ruleId: string): boolean => !disabled.has(ruleId) && (only.size === 0 || only.has(ruleId))
+  const rawAdd = context.add
+  context.add = (ruleId, locator, found, expected, fix) => {
+    if (active(ruleId)) rawAdd(ruleId, locator, found, expected, fix)
+  }
+  const rawSkip = context.skip
+  context.skip = (ruleId, reason) => {
+    if (active(ruleId)) rawSkip(ruleId, reason)
+  }
+  for (const checker of CHECKERS) {
+    if (!checker.rules.some(active)) continue
+    checker.run(context)
+  }
 
   const skipped: Skipped[] = disabledAsSkipped(ruleset, [...disabled], '该规则在当前配置中被禁用')
   const withNote = (reason: string): string => (options.skipNotes === undefined ? reason : `${reason}；${options.skipNotes}`)
   for (const [ruleId, reason] of base.skipReasons) {
     if (disabled.has(ruleId) || only.has(ruleId) === false && options.onlyRules.length > 0) continue
     skipped.push({ rule: ruleId, reason: withNote(reason) })
-  }
-  // Declared rules that neither fired nor explained themselves must be named.
-  for (const rule of ruleset.rules) {
-    if (disabled.has(rule.id) || base.fired.has(rule.id) || base.skipReasons.has(rule.id)) continue
-    if (options.onlyRules.length > 0 && !only.has(rule.id)) continue
-    skipped.push({ rule: rule.id, reason: withNote('材料满足该检查的前置条件且未发现差异条目') })
   }
   if (options.onlyRules.length > 0) {
     const notSelected = ruleset.rules.filter((rule) => !only.has(rule.id) && !disabled.has(rule.id))
@@ -604,5 +611,6 @@ export function runCheck(input: NurseRecordInput, ruleset: Ruleset, options: Che
     checkedAt: options.checkedAt,
     issues: context.issues,
     skipped,
+    warnings: input.warnings,
   })
 }

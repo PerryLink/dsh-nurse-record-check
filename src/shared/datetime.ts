@@ -61,6 +61,22 @@ export function parseWallClock(raw: string): WallClock | undefined {
   return { date, time: `${pad(hour)}:${pad(minute)}`, hasTime: true, minutes: hour * 60 + minute }
 }
 
+/**
+ * Local calendar date (YYYY-MM-DD) of an ISO instant.
+ *
+ * "Today" in a check is the operator's civil date, not the UTC date: at 00:30 in
+ * Asia/Shanghai the UTC date is still the previous day, so slicing the UTC ISO
+ * string would label a record written today as a future date. The runtime's
+ * local timezone is the operator's timezone, so local getters give the civil date.
+ * @param iso - ISO instant recorded for the check.
+ * @returns the local calendar date, or the UTC date prefix for an unparseable instant.
+ */
+export function localDate(iso: string): string {
+  const parsed = new Date(iso)
+  if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10)
+  return `${pad(parsed.getFullYear(), 4)}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}`
+}
+
 /** Day number for a `YYYY-MM-DD` string (days since the Unix epoch). */
 export function dayNumber(date: string): number {
   const match = DATE_PATTERN.exec(date)

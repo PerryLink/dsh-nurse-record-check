@@ -173,6 +173,10 @@ export function prefixOf(ctx: CheckContext): void {
   const field = str(ctx.params, 'field')
   const components = stringList(ctx.params, 'components', 'components')
   const digits = optionalNumber(ctx.params, 'digits')
+  const rawLengths = ctx.params.componentLengths
+  const componentLengths = Array.isArray(rawLengths)
+    ? rawLengths.filter((value): value is number => typeof value === 'number' && Number.isInteger(value) && value > 0)
+    : []
   if (field === '' || components.length === 0) {
     ctx.skip('规则库未配置 field 或 components，本条不执行')
     return
@@ -195,7 +199,7 @@ export function prefixOf(ctx: CheckContext): void {
     }
     let previousLength = 0
     let broken = false
-    for (const component of components) {
+    for (const [index, component] of components.entries()) {
       const stated = (valueOf(ctx.input, row, component) ?? '').replace(/\s/g, '')
       if (stated === '') continue
       if (!code.startsWith(stated)) {
@@ -204,6 +208,17 @@ export function prefixOf(ctx: CheckContext): void {
           `第 ${row.row} 行「${component}」为「${stated}」，不是「${field}」（${code}）的前缀`,
           `「${component}」应与「${field}」的前几位一致`,
           '核对层级填写；本条只核对前缀关系，不判断归类是否正确',
+        )
+        broken = true
+        break
+      }
+      const expectedLength = componentLengths[index]
+      if (expectedLength !== undefined && stated.length !== expectedLength) {
+        ctx.add(
+          locatorOf(row.row, component),
+          `第 ${row.row} 行「${component}」为「${stated}」，共 ${stated.length} 位，不是规定的 ${expectedLength} 位`,
+          `「${component}」应为 ${expectedLength} 位`,
+          '核对层级位数；本条只核对编码层级结构，不判断归类是否正确',
         )
         broken = true
         break

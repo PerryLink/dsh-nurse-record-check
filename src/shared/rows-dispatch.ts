@@ -232,5 +232,6 @@ export function runTableCheck(input: TableInput, ruleset: Ruleset, options: Tabl
     summary,
     issues,
     skipped,
+    warnings: [...input.warnings],
   }
 }

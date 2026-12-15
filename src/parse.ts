@@ -48,13 +48,17 @@ function text(value: unknown): string | undefined {
   return undefined
 }
 
-/** Read an optional timestamp, recording a warning when it is unparseable. */
+/** Read an optional timestamp, recording a warning when it is unparseable.
+ *
+ * The raw text is kept even when unparseable: dropping it here would hide the
+ * bad value from NR-002, which is the rule that reports it. Checks that need a
+ * parsed instant call parseWallClock themselves and skip such rows.
+ */
 function stamp(value: unknown, where: string, warnings: string[]): string | undefined {
   const raw = text(value)
   if (raw === undefined) return undefined
   if (parseWallClock(raw) === undefined) {
     warnings.push(`${where} 的时间「${raw}」不是可识别的 YYYY-MM-DD HH:mm 形式，相关时间窗口检查将被跳过`)
-    return undefined
   }
   return raw
 }

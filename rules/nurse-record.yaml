@@ -140,8 +140,11 @@ rules:
       kind: derived-from-principle
       source: https://www.beijing.gov.cn/zhengce/zhengcefagui/201905/t20190522_59868.html
     params:
-      maxLagMinutes: 120
-    note: 未找到禁止「执行时间早于开立时间」的明文条款，本条按时间字段本身的字面矛盾列出。
+      maxLagMinutes: 0
+    note: >-
+      未找到禁止「执行时间早于开立时间」的明文条款，本条按时间字段本身的字面矛盾列出。
+      `maxLagMinutes` 留空（0）表示不核对执行延迟；若本机构配置了正值，
+      另把临时医嘱开立到执行的延迟超过该分钟数作为提示报出（该阈值来自本机构配置，不是条文数值）。
 
   - id: NR-007
     title: 取消的医嘱应标注取消并签名

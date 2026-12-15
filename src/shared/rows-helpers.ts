@@ -6,6 +6,7 @@
  * distinction are implemented exactly once.
  */
 
+import { parseWallClock } from './datetime.ts'
 import type { Locator } from './report.ts'
 import type { Row, TableInput, TableCheckOptions } from './rows-types.ts'
 
@@ -36,6 +37,9 @@ export function stringList(params: Record<string, unknown>, key: string, fallbac
 /** Read a number from a cell, tolerating the shapes a spreadsheet export produces. */
 export function numberOf(raw: string | undefined): number | undefined {
   if (raw === undefined) return undefined
+  // A wall-clock date is not a number: "2025-01-01" would otherwise be read as 2025
+  // and silently turn a date comparison or a numeric check into a meaningless one.
+  if (parseWallClock(raw) !== undefined) return undefined
   // Full-width digits are common in exported Chinese material.
   const normalised = raw
     .replace(/[\uff10-\uff19]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))

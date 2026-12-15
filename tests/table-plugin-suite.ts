@@ -66,7 +66,7 @@ export interface TablePluginSuite {
   /** A minimal well-formed material object, and one carrying an unknown column. */
   samples: { good: unknown; unknownColumn: unknown }
   /** Report renderer, when the plugin has one. */
-  buildView?: (report: Report) => { markdown: string; reportJson: string }
+  buildView?: (report: Report) => { markdown: string; reportJson: string; warnings?: string[] }
   /** Extra assertions, run after the standard suite. */
   extra?: () => void
 }
@@ -341,6 +341,25 @@ export function describeTablePlugin(suite: TablePluginSuite): void {
       expect(view.markdown).toContain('免责声明')
       expect(view.markdown).toContain('未执行的检查')
       expect(JSON.parse(view.reportJson)).toMatchObject({ plugin: suite.name, summary: report.summary })
+    })
+
+    it('guards generated labels but not material text', async () => {
+      const buildView = suite.buildView
+      if (buildView === undefined) return
+      const ruleset = await loadPack()
+      const table = suite.parseMaterial(JSON.stringify(suite.samples.good), 'inline')
+      const report = suite.runCheck(table, ruleset, runOptions())
+      const withMaterialWords: Report = {
+        ...report,
+        target: '不合规材料',
+        warnings: ['材料含违规字样'],
+      }
+      const view = buildView(withMaterialWords)
+      expect(view.markdown).toContain('不合规材料')
+      expect(view.markdown).toContain('材料解析提示')
+      expect(view.warnings).toEqual(['材料含违规字样'])
+      const badPlugin: Report = { ...report, plugin: '违规插件' }
+      expect(() => buildView(badPlugin)).toThrow(/forbidden/)
     })
   })
 

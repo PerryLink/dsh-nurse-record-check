@@ -2,8 +2,8 @@
  * Date checks: parse-ability, future bounds and data age.
  */
 
-import { diffDays, parseWallClock } from './datetime.ts'
-import { columnExists, locatorOf, optionalNumber, str, valueOf } from './rows-helpers.ts'
+import { diffDays, localDate, parseWallClock } from './datetime.ts'
+import { columnExists, filled, locatorOf, optionalNumber, str, valueOf } from './rows-helpers.ts'
 import type { CheckContext } from './rows-helpers.ts'
 
 /** `date` — the field must parse, and may be bounded by another field or a literal. */
@@ -21,7 +21,22 @@ export function dateCheck(ctx: CheckContext): void {
     ctx.skip(`材料没有「${field}」列，本条不适用`)
     return
   }
-  const today = ctx.options.checkedAt.slice(0, 10)
+  const fieldHasValue = ctx.input.rows.some((row) => filled(valueOf(ctx.input, row, field)))
+  if (!fieldHasValue) {
+    ctx.skip(`材料没有「${field}」的日期值，本条不适用`)
+    return
+  }
+  // A configured comparison column with no value anywhere means no row can be
+  // compared at all. Say so instead of silently checking only the field's spelling.
+  for (const bound of [notBeforeField, notAfterField]) {
+    if (bound === '') continue
+    const hasValue = ctx.input.rows.some((row) => filled(valueOf(ctx.input, row, bound)))
+    if (!hasValue) {
+      ctx.skip(`材料没有「${bound}」的日期值，无法与「${field}」比较`)
+      return
+    }
+  }
+  const today = localDate(ctx.options.checkedAt)
   for (const row of ctx.input.rows) {
     const raw = (valueOf(ctx.input, row, field) ?? '').trim()
     if (raw === '') continue
@@ -90,7 +105,7 @@ export function noFutureDate(ctx: CheckContext): void {
     ctx.skip(`材料没有「${field}」列，本条不适用`)
     return
   }
-  const today = ctx.options.checkedAt.slice(0, 10)
+  const today = localDate(ctx.options.checkedAt)
   for (const row of ctx.input.rows) {
     const raw = (valueOf(ctx.input, row, field) ?? '').trim()
     if (raw === '') continue
@@ -130,7 +145,7 @@ export function dataAge(ctx: CheckContext): void {
     ctx.skip(`材料没有「${field}」列，本条不适用`)
     return
   }
-  const today = ctx.options.checkedAt.slice(0, 10)
+  const today = localDate(ctx.options.checkedAt)
   for (const row of ctx.input.rows) {
     const raw = (valueOf(ctx.input, row, field) ?? '').trim()
     if (raw === '') continue

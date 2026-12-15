@@ -70,6 +70,8 @@ export interface Report {
   /** Always present. Empty means every declared rule ran. */
   skipped: Skipped[]
   issues: Issue[]
+  /** Non-fatal notes collected while reading the material (see ReportView.warnings). */
+  warnings: string[]
 }
 
 /** Locator fields that participate in the stable issue id, in fixed order. */
@@ -110,6 +112,7 @@ export interface MakeReportInput {
   checkedAt: string
   issues: readonly Issue[]
   skipped: readonly Skipped[]
+  warnings?: readonly string[]
 }
 
 /** Assemble a Report with a derived summary and a deterministic issue order. */
@@ -128,6 +131,7 @@ export function makeReport(input: MakeReportInput): Report {
     rulesetVersion: input.rulesetVersion,
     skipped: [...input.skipped],
     issues,
+    warnings: [...(input.warnings ?? [])],
   }
 }
 

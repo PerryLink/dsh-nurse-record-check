@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png" width="100%" alt="dsh-nurse-record-check 真实工具结果卡片：DeepSeek Harness Web UI 中 nurse_record_check 工具调用展开后的输入参数与真实输出报告">
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-14.png" width="100%" alt="dsh-nurse-record-check 真实工具结果卡片：DeepSeek Harness Web UI 中 nurse_record_check 工具调用展开后的输入参数与真实输出报告">
 
-<sub>真实截图（2026-12-13，DSH <code>dsh-v0.3.0-rc.1</code>）：Web UI 对 <code>nurse_record_check</code> 工具结果的真实渲染——输入是自带样例护理记录 YAML 的绝对路径，输出是工具真实返回的 Markdown 核对报告（NR-001 error：[REC-0002] 记录无签名护士标识；NR-009 warn：材料中无「跌倒/坠床风险评估」与「压疮（压力性损伤）风险评估」表单记录；10 项检查列入未执行并给出原因）。会话由真实工具输出构造成 fixture，再交给宿主读取与渲染，非示意图。</sub>
+<sub>真实截图（2026-12-14，DSH <code>dsh-v0.3.0-rc.2</code>）：Web UI 对 <code>nurse_record_check</code> 工具结果的真实渲染——输入是自带样例护理记录 YAML 的绝对路径，输出是工具真实返回的 Markdown 核对报告（NR-001 error：[REC-0002] 记录无签名护士标识；NR-009 warn：材料中无「跌倒/坠床风险评估」与「压疮（压力性损伤）风险评估」表单记录；9 项检查列入未执行并给出原因）。会话由真实工具输出构造成 fixture，再交给宿主读取与渲染，非示意图。</sub>
 
 # dsh-nurse-record-check
 
@@ -12,7 +12,7 @@
 
 面向护理部与护士长的本地核对插件：读取护理记录、医嘱与评估表的结构化导出，按版本化规则库检查时限、签名与评估表留存，只列差异，不判合规。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.2`（2026-12-12）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -95,7 +95,7 @@ dsh plugin --profile <name> add dsh-nurse-record-check
 
    ```text
    nurse_record_check: 3 issue(s) — error 1, warn 2, info 0
-   skipped: 10
+   skipped: 9
    ```
 
 **卸载**：`dsh plugin --profile <name> remove dsh-nurse-record-check`（或从 profile patch 删掉该行）。
@@ -133,6 +133,8 @@ dsh plugin --profile <name> add dsh-nurse-record-check
 | `NR-012` | 护理记录书写频次满足**本机构配置**的策略 | info |
 
 其中 `NR-008` 与 `NR-012` 出厂阈值故意留空，因为规则库没有找到可适用于护理记录的国家层面阈值；它们会把自己列进 `skipped`，绝不静默通过。
+
+- **报告附带解析提示** —— 工具输出还包含 `warnings` 字段（ReportView 与 `reportJson` 均带），汇集材料读取阶段的非致命提示（未知列名、无法解析的时间戳、缺字段等）；没有提示时是空数组。
 
 ## 示例
 
@@ -321,7 +323,7 @@ assessments:
 
 | 项目 | 状态 |
 |---|---|
-| Harness | 对等版本范围 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0`——已实测同时接受 `0.2.0-rc.2` 与 `0.2.1-rc.2`。`engines.dsh` 声明为 `>=0.2.1-0 <0.3.0`，自 0.2.1 起由宿主强制 |
+| Harness | 对等版本范围 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`——已实测同时接受 `0.2.0-rc.2` 与 `0.2.1-rc.2`。`engines.dsh` 声明为 `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`，自 0.2.1 起由宿主强制 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 全平台（纯 ESM；无原生代码、无联网、不调用模型） |
 | 工具模式 | `native` / `ptc` 均可；批量校验整个目录时建议 `ptc`，schema 成本只付一次 |
@@ -370,7 +372,7 @@ pnpm pack                         # 发布 tarball
 | `tests/fixtures/<RULE>/` | 每条规则配对的合规/违规夹具 |
 | `samples/quickstart/` | 一分钟离线样例 |
 
-README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png`：工具在 `samples/quickstart` 自带样例上的真实输出经 `make-session.mjs` 构造成宿主校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
+README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-nurse-record-check-tool-card-2026-12-14.png`：工具在 `samples/quickstart` 自带样例上的真实输出经 `make-session.mjs` 构造成宿主校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.2 Web UI 渲染并用 Playwright 截图（2026-12-14；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
 
 配图由 [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) 程序化生成（Pillow 生成本地化 hero、手写 SVG 画结构图），可重复执行；本插件无 UI，结构图只用命令面 token、规则/字段标识与简短英文注记。脚本会探测 CJK 字体，缺字体时报错退出而不是渲染成方块。
 

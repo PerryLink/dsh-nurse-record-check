@@ -3,62 +3,67 @@
  * group counts.
  */
 
-import { columnExists, locatorOf, numberOf, optionalNumber, str, valueOf } from './rows-helpers.ts'
+import { columnExists, locatorOf, numberOf, optionalNumber, str, stringList, valueOf } from './rows-helpers.ts'
 import type { CheckContext } from './rows-helpers.ts'
 import type { Row } from './rows-types.ts'
 
 /** `number` — the cell must parse as a number, optionally positive or bounded. */
 export function numberCheck(ctx: CheckContext): void {
-  const field = str(ctx.params, 'field')
-  if (field === '') {
+  const primary = str(ctx.params, 'field')
+  const listed = stringList(ctx.params, 'fields', 'fields')
+  const fields = listed.length > 0 ? listed : primary === '' ? [] : [primary]
+  if (fields.length === 0) {
     ctx.skip('规则库未配置 field，本条不执行')
+    return
+  }
+  const missingColumns = fields.filter((field) => !columnExists(ctx.input, field))
+  if (missingColumns.length > 0) {
+    ctx.skip(`材料没有「${missingColumns.join('、')}」列，本条不适用`)
     return
   }
   const min = optionalNumber(ctx.params, 'min')
   const max = optionalNumber(ctx.params, 'max')
   const positive = ctx.params.positive === true
-  if (!columnExists(ctx.input, field)) {
-    ctx.skip(`材料没有「${field}」列，本条不适用`)
-    return
-  }
-  for (const row of ctx.input.rows) {
-    const raw = (valueOf(ctx.input, row, field) ?? '').trim()
-    if (raw === '') continue
-    const value = numberOf(raw)
-    if (value === undefined) {
+  for (const field of fields) {
+    for (const row of ctx.input.rows) {
+      const raw = (valueOf(ctx.input, row, field) ?? '').trim()
+      if (raw === '') continue
+      const value = numberOf(raw)
+      if (value === undefined) {
+        ctx.add(
+          locatorOf(row.row, field),
+          `第 ${row.row} 行「${field}」的值「${raw}」无法解析为数字`,
+          `「${field}」应填写数字`,
+          str(ctx.params, 'fix', '核对填写形式；本条只核对可解析性，不判断数值是否合理'),
+        )
+        continue
+      }
+      if (positive && value <= 0) {
+        ctx.add(
+          locatorOf(row.row, field),
+          `第 ${row.row} 行「${field}」为 ${value}，不是正数`,
+          `「${field}」应为大于零的数值`,
+          str(ctx.params, 'fix', '核对取值；本条只核对是否为正数'),
+        )
+        continue
+      }
+      if (min !== undefined && value < min) {
+        ctx.add(
+          locatorOf(row.row, field),
+          `第 ${row.row} 行「${field}」为 ${value}，小于配置下限 ${min}`,
+          `「${field}」应不小于 ${min}`,
+          str(ctx.params, 'fix', '核对取值；本条的上下限来自本机构配置'),
+        )
+        continue
+      }
+      if (max === undefined || value <= max) continue
       ctx.add(
         locatorOf(row.row, field),
-        `第 ${row.row} 行「${field}」的值「${raw}」无法解析为数字`,
-        `「${field}」应填写数字`,
-        str(ctx.params, 'fix', '核对填写形式；本条只核对可解析性，不判断数值是否合理'),
-      )
-      continue
-    }
-    if (positive && value <= 0) {
-      ctx.add(
-        locatorOf(row.row, field),
-        `第 ${row.row} 行「${field}」为 ${value}，不是正数`,
-        `「${field}」应为大于零的数值`,
-        str(ctx.params, 'fix', '核对取值；本条只核对是否为正数'),
-      )
-      continue
-    }
-    if (min !== undefined && value < min) {
-      ctx.add(
-        locatorOf(row.row, field),
-        `第 ${row.row} 行「${field}」为 ${value}，小于配置下限 ${min}`,
-        `「${field}」应不小于 ${min}`,
+        `第 ${row.row} 行「${field}」为 ${value}，大于配置上限 ${max}`,
+        `「${field}」应不大于 ${max}`,
         str(ctx.params, 'fix', '核对取值；本条的上下限来自本机构配置'),
       )
-      continue
     }
-    if (max === undefined || value <= max) continue
-    ctx.add(
-      locatorOf(row.row, field),
-      `第 ${row.row} 行「${field}」为 ${value}，大于配置上限 ${max}`,
-      `「${field}」应不大于 ${max}`,
-      str(ctx.params, 'fix', '核对取值；本条的上下限来自本机构配置'),
-    )
   }
 }
 

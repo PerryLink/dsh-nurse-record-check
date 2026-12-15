@@ -14,17 +14,17 @@
     "illustrative": true
   },
   {
-    "path": "docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png",
+    "path": "docs/assets/dsh-nurse-record-check-tool-card-2026-12-14.png",
     "kind": "tool-result-card",
     "alt": "dsh-nurse-record-check real tool-result card: the nurse_record_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output report",
-    "caption": "Real screenshot: the DSH v0.3.0-rc.1 Web UI rendering the nurse_record_check tool result from a fixture session built with the plugin's real output on samples/quickstart/input/NR-001-unsafe.yaml (1 error: NR-001, record REC-0002 has no signed-nurse identifier; 2 warn: NR-009 fall and pressure-injury risk assessment forms missing; 10 checks not run). Not a mockup.",
+    "caption": "Real screenshot: the DSH v0.3.0-rc.2 Web UI rendering the nurse_record_check tool result from a fixture session built with the plugin's real output on samples/quickstart/input/NR-001-unsafe.yaml (1 error: NR-001, record REC-0002 has no signed-nurse identifier; 2 warn: NR-009 fall and pressure-injury risk assessment forms missing; 9 checks not run). Not a mockup.",
     "real": true,
-    "dsh_version": "dsh-v0.3.0-rc.1",
-    "captured_at": "2026-12-13T12:59:59.203Z",
+    "dsh_version": "dsh-v0.3.0-rc.2",
+    "captured_at": "2026-12-14T16:23:14.669Z",
     "viewport": "1440x900",
-    "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-m/toolview-nurse-record-20261213/session.v4.jsonl",
-    "session_id": "toolview-nurse-record-20261213",
-    "generation_command": "DSH_HOME=<isolated> dsh web --no-open --port <p>  # then node fixtures-m/scripts/capture-real-v3.mjs <token-url-file> toolview-nurse-record-20261213 nurse_record_check docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png capture-facts.json",
+    "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-r4/sessions/toolview-nurse-record-20261214/session.v4.jsonl",
+    "session_id": "toolview-nurse-record-20261214",
+    "generation_command": "DSH_HOME=<isolated> node apps/cli/lib/bin.js web --no-open --port <p>  # then node fixtures-r4/capture-r4.mjs <token-url-file> toolview-nurse-record-20261214 nurse_record_check docs/assets/dsh-nurse-record-check-tool-card-2026-12-14.png fixtures-r4/facts/facts-nurse.json",
     "selectors": {
       "tool_card": "[data-tool=\"nurse_record_check\"]",
       "card_state_ok": "[data-tool=\"nurse_record_check\"][data-state=\"ok\"]",
@@ -41,7 +41,8 @@
       "output contains \"`NR-001` [REC-0002] 记录无签名护士标识\", the two NR-009 warn rows and the 未执行的检查 section naming NR-008",
       "zero page errors; viewport 1440x900; PNG ≤ 400 KB"
     ],
-    "image_sha256": "fc44adf3d5fd0b73b235a939fbdf3275976ab9b483710ac75376b51b21683afa",
-    "image_bytes": 101219
+    "image_sha256": "7c2bcee99b05ee95e98743896bb492fface9b8a37a8aff9d3a28eca0280b15db",
+    "image_bytes": 105493,
+    "image_dimensions": "1440x900"
   }
 ]

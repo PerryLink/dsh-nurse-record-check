@@ -7,7 +7,6 @@
 import { parseWallClock } from './datetime.ts'
 import { columnExists, filled, locatorOf, numberOf, optionalNumber, str, stringList, valueOf } from './rows-helpers.ts'
 import type { CheckContext } from './rows-helpers.ts'
-import type { Row } from './rows-types.ts'
 
 /** `thresholdPresence` — a row crossing the threshold must carry the named field. */
 export function thresholdPresence(ctx: CheckContext): void {
@@ -98,23 +97,12 @@ export function fieldComparison(ctx: CheckContext): void {
     const rightRaw = valueOf(ctx.input, row, rightField) ?? ''
     const left = numberOf(leftRaw)
     const right = numberOf(rightRaw)
-    const leftDate = left === undefined ? parseWallClock(leftRaw) : undefined
-    const rightDate = right === undefined ? parseWallClock(rightRaw) : undefined
+    // Dates are checked before numbers: "2025-01-01" and "2025-12-31" both yield
+    // 2025 through numberOf, which would reduce a date comparison to its year.
+    const leftDate = parseWallClock(leftRaw)
+    const rightDate = parseWallClock(rightRaw)
     let ok: boolean | undefined
-    if (left !== undefined && right !== undefined) {
-      ok =
-        relation === 'gte'
-          ? left >= right
-          : relation === 'gt'
-            ? left > right
-            : relation === 'lte'
-              ? left <= right
-              : relation === 'lt'
-                ? left < right
-                : relation === 'eq'
-                  ? left === right
-                  : undefined
-    } else if (leftDate !== undefined && rightDate !== undefined) {
+    if (leftDate !== undefined && rightDate !== undefined) {
       ok =
         relation === 'gte'
           ? leftDate.date >= rightDate.date
@@ -126,6 +114,22 @@ export function fieldComparison(ctx: CheckContext): void {
                 ? leftDate.date < rightDate.date
                 : relation === 'eq'
                   ? leftDate.date === rightDate.date
+                  : undefined
+    } else if (leftDate !== undefined || rightDate !== undefined) {
+      // One side is a date and the other is not: they cannot be compared.
+      ok = undefined
+    } else if (left !== undefined && right !== undefined) {
+      ok =
+        relation === 'gte'
+          ? left >= right
+          : relation === 'gt'
+            ? left > right
+            : relation === 'lte'
+              ? left <= right
+              : relation === 'lt'
+                ? left < right
+                : relation === 'eq'
+                  ? left === right
                   : undefined
     }
     if (ok === undefined) {
@@ -261,18 +265,18 @@ export function formula(ctx: CheckContext): void {
     ctx.skip('规则库配置的 expression 不完整：op 应为 divide/product/sum/subtract/percent，且需给出 fields')
     return
   }
+  // A row's own result is required here. Factor fields may still come from the header
+  // (valueOf falls back to it), but a result that exists only in the header belongs to
+  // the aggregate branch below; letting it satisfy every row would compare the header
+  // value repeatedly against each detail row.
   const usable = ctx.input.rows.filter(
     (row) =>
-      filled(valueOf(ctx.input, row, resultField)) &&
+      filled(row.fields[resultField]) &&
       fields.every((field) => filled(valueOf(ctx.input, row, field))),
   )
-  if (usable.length === 0) {
-    ctx.skip(`材料没有同时填写「${resultField}」与 ${fields.join('、')} 的行，无法核对表达式`)
-    return
-  }
   // Rows usually carry the detail lines and the header carries the aggregate, so a
-  // factor stated only in the header would otherwise never enter the arithmetic.
-  // Comparing the header's own figures is therefore a legitimate second case.
+  // factor stated only in the header can be checked against a row result. When no row
+  // carries a result, compare the header's own figures once.
   const headerUsable = fields.every((field) => filled(ctx.input.header[field]))
   if (usable.length === 0 && !headerUsable) {
     ctx.skip(`材料没有同时填写「${resultField}」与 ${fields.join('、')} 的行，无法核对表达式`)
@@ -334,7 +338,7 @@ export function formula(ctx: CheckContext): void {
   // are what there is to check. Run it only when no row could be checked, so a register
   // with a detail breakdown is never reported twice.
   if (usable.length > 0 || !headerUsable) return
-  const headerDeclared = numberOf(valueOf(ctx.input, {} as Row, resultField)) ?? numberOf(ctx.input.header[resultField])
+  const headerDeclared = numberOf(ctx.input.header[resultField])
   const headerValues = fields.map((field) => numberOf(ctx.input.header[field]))
   if (headerDeclared === undefined || headerValues.some((value) => value === undefined)) {
     ctx.skip(`材料表头的「${resultField}」或 ${fields.join('、')} 无法解析为数值，无法核对表达式`)

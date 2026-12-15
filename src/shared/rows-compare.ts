@@ -7,6 +7,19 @@ import { diffMinutes, parseWallClock } from './datetime.ts'
 import { filled, locatorOf, numberOf, optionalNumber, str, stringList, valueOf } from './rows-helpers.ts'
 import type { CheckContext } from './rows-helpers.ts'
 
+/** Read a positive numeric mapping such as `unitFactors: {kg: 0.001, g: 0.000001}`. */
+function factorMap(value: unknown): Map<string, number> | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined
+  const out = new Map<string, number>()
+  for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return undefined
+    const normalized = key.trim().toLowerCase()
+    if (normalized === '') return undefined
+    out.set(normalized, raw)
+  }
+  return out
+}
+
 /**
  * `thresholdCompare` — a verdict must agree with how the value compares to its limit.
  *
@@ -14,6 +27,12 @@ import type { CheckContext } from './rows-helpers.ts'
  * register's own verdict must say so. It never supplies a limit — the limit comes from the
  * material — so it cannot find a limit taken from the wrong standard, which is a substantive
  * question the plugin leaves to the reader.
+ *
+ * Optional rule parameters:
+ * - `inclusive: true` treats "equal to the limit" as over (needed by definitions that say
+ *   "equal to or greater than"). The default stays strict `>`, so existing rules are unchanged.
+ * - `unitField` + `unitFactors` converts the value column to the limit's base unit. A missing or
+ *   unrecognised unit is reported as an issue; the check never falls back to a bare-number compare.
  */
 export function thresholdCompare(ctx: CheckContext): void {
   const valueField = str(ctx.params, 'valueField')
@@ -30,6 +49,14 @@ export function thresholdCompare(ctx: CheckContext): void {
     return
   }
   const tolerance = optionalNumber(ctx.params, 'tolerance') ?? 0
+  const inclusive = ctx.params.inclusive === true || ctx.params.inclusive === 'true'
+  const unitField = str(ctx.params, 'unitField')
+  const unitBase = str(ctx.params, 'unitBase', '基准单位')
+  const unitFactors = unitField === '' ? undefined : factorMap(ctx.params.unitFactors)
+  if (unitField !== '' && (unitFactors === undefined || unitFactors.size === 0)) {
+    ctx.skip(`规则库配置了 unitField「${unitField}」但 unitFactors 为空或不是正数映射，本条不执行`)
+    return
+  }
   const usable = ctx.input.rows.filter(
     (row) =>
       filled(valueOf(ctx.input, row, valueField)) &&
@@ -41,7 +68,8 @@ export function thresholdCompare(ctx: CheckContext): void {
     return
   }
   for (const row of usable) {
-    const value = numberOf(valueOf(ctx.input, row, valueField))
+    const rawValue = valueOf(ctx.input, row, valueField)
+    const value = numberOf(rawValue)
     const limit = numberOf(valueOf(ctx.input, row, limitField))
     const verdict = (valueOf(ctx.input, row, verdictField) ?? '').trim()
     if (value === undefined || limit === undefined) {
@@ -52,6 +80,34 @@ export function thresholdCompare(ctx: CheckContext): void {
         '核对填写形式；本条只比对台账自己写的限值',
       )
       continue
+    }
+    let normalized = value
+    let unitNote = ''
+    if (unitField !== '' && unitFactors !== undefined) {
+      const unitRaw = (valueOf(ctx.input, row, unitField) ?? '').trim()
+      if (unitRaw === '') {
+        ctx.add(
+          locatorOf(row.row, unitField),
+          `第 ${row.row} 行「${unitField}」为空，无法把「${valueField}」换算为 ${unitBase}；本条不做裸数字比较`,
+          `「${unitField}」应填写可换算为 ${unitBase} 的单位（${[...unitFactors.keys()].join(' / ')}）`,
+          '补填计量单位；本条只按台账单位换算后比较',
+        )
+        continue
+      }
+      const factor = unitFactors.get(unitRaw.toLowerCase())
+      if (factor === undefined) {
+        ctx.add(
+          locatorOf(row.row, unitField),
+          `第 ${row.row} 行「${unitField}」为「${unitRaw}」，无法换算为 ${unitBase}；本条不做裸数字比较`,
+          `「${unitField}」应为 ${[...unitFactors.keys()].join(' / ')} 之一`,
+          '核对计量单位；本条只按台账单位换算后比较',
+        )
+        continue
+      }
+      normalized = value * factor
+      if (factor !== 1) {
+        unitNote = `（原 ${rawValue ?? ''} ${unitRaw}，换算为 ${Number(normalized.toFixed(6))} ${unitBase}）`
+      }
     }
     const isOver = overValues.includes(verdict)
     const isAtMost = atMostValues.includes(verdict)
@@ -64,14 +120,15 @@ export function thresholdCompare(ctx: CheckContext): void {
       )
       continue
     }
-    const actuallyOver = value > limit + tolerance
+    const actuallyOver = inclusive ? normalized >= limit - tolerance : normalized > limit + tolerance
     if (actuallyOver === isOver) continue
+    const shown = Number(normalized.toFixed(6))
     ctx.add(
       locatorOf(row.row, verdictField),
-      `第 ${row.row} 行「${valueField}」为 ${value}、「${limitField}」为 ${limit}，而判定为「${verdict}」`,
+      `第 ${row.row} 行「${valueField}」为 ${shown}${unitNote}、「${limitField}」为 ${limit}，而判定为「${verdict}」`,
       actuallyOver
-        ? `${value} 超过限值 ${limit}，判定应表示超标`
-        : `${value} 未超过限值 ${limit}，判定应表示未超标`,
+        ? `${shown}${unitNote} ${inclusive ? '达到或超过' : '超过'}限值 ${limit}，判定应表示超标`
+        : `${shown}${unitNote} 未${inclusive ? '达到' : '超过'}限值 ${limit}，判定应表示未超标`,
       '核对三个数值与判定；本条只按台账自己写的限值比较，不判断该限值是否取对了标准',
     )
   }

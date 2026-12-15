@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png" width="100%" alt="dsh-nurse-record-check real tool-result card: the nurse_record_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output report">
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-nurse-record-check/main/docs/assets/dsh-nurse-record-check-tool-card-2026-12-14.png" width="100%" alt="dsh-nurse-record-check real tool-result card: the nurse_record_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output report">
 
-<sub>Real screenshot (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): the Web UI rendering of the <code>nurse_record_check</code> tool result — the absolute path of the shipped nursing-record YAML sample as input and the tool's genuine Markdown check report as output (NR-001 error: [REC-0002] has no signed-nurse identifier; NR-009 warn: no fall/falling risk assessment form and no pressure-injury risk assessment form on record; 10 checks are listed as not run with their reasons). The session is a fixture built from the real tool output and loaded by the host, not a mockup.</sub>
+<sub>Real screenshot (2026-12-14, DSH <code>dsh-v0.3.0-rc.2</code>): the Web UI rendering of the <code>nurse_record_check</code> tool result — the absolute path of the shipped nursing-record YAML sample as input and the tool's genuine Markdown check report as output (NR-001 error: [REC-0002] has no signed-nurse identifier; NR-009 warn: no fall/falling risk assessment form and no pressure-injury risk assessment form on record; 9 checks are listed as not run with their reasons). The session is a fixture built from the real tool output and loaded by the host, not a mockup.</sub>
 
 # dsh-nurse-record-check
 
@@ -12,7 +12,7 @@ Current version `0.2.22`.
 
 A local checker for nursing departments and head nurses: it reads a structured export of nursing entries, medical orders and assessment forms, checks timeliness, sign-off and assessment-form retention against a versioned rule pack, and lists differences only — never a compliance verdict.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.2` (2026-12-12).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -91,7 +91,7 @@ dsh plugin --profile <name> add dsh-nurse-record-check
 
    ```text
    nurse_record_check: 3 issue(s) — error 1, warn 2, info 0
-   skipped: 10
+   skipped: 9
    ```
 
 **Uninstall**: `dsh plugin --profile <name> remove dsh-nurse-record-check` (or remove the row from the profile patch).
@@ -129,6 +129,8 @@ Search for the Medical Record QC Suite in WorkBuddy / Coze — this check is one
 | `NR-012` | documentation frequency meets the **locally configured** policy | info |
 
 `NR-008` and `NR-012` ship with empty thresholds on purpose, because the pack found no national threshold it could apply to nursing records; they report themselves in `skipped` and never silently pass.
+
+- **Reports include parser warnings** — the tool output also carries a `warnings` field (in both the ReportView and `reportJson`) collecting non-fatal notes from reading the material (unknown columns, unparseable timestamps, missing fields, and so on); it is an empty array when there are none.
 
 ## Examples
 
@@ -336,7 +338,7 @@ The check core is a pure function: read JSON/YAML, run 12 rules, build a report 
 
 | Surface | Status |
 |---|---|
-| Harness | Peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0` — verified to accept both `0.2.0-rc.2` and `0.2.1-rc.2`. `engines.dsh` is declared as `>=0.2.1-0 <0.3.0` and is enforced by the host since 0.2.1 |
+| Harness | Peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` — verified to accept both `0.2.0-rc.2` and `0.2.1-rc.2`. `engines.dsh` is declared as `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` and is enforced by the host since 0.2.1 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Platforms | All (plain ESM; no native code, no network, no model call) |
 | Tool mode | Works in `native` and `ptc`; for a directory of episodes use `ptc` to pay schema cost once |
@@ -385,7 +387,7 @@ To refresh the shared kit when needed: `node ../scripts/sync-shared.mjs dsh-nurs
 | `tests/fixtures/<RULE>/` | paired compliant/violating fixtures per rule |
 | `samples/quickstart/` | one-minute offline sample |
 
-The README hero is now a **real tool-result-card screenshot**, `docs/assets/dsh-nurse-record-check-tool-card-2026-12-13.png`: the tool's genuine output on the shipped `samples/quickstart` sample was turned by `make-session.mjs` into a host-validated v4 session fixture, rendered by the DSH v0.3.0-rc.1 Web UI in an isolated `DSH_HOME`, and captured with Playwright (2026-12-13; capture pipeline: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). The generated older hero, flow and demo images stay in `docs/assets/` for external links.
+The README hero is now a **real tool-result-card screenshot**, `docs/assets/dsh-nurse-record-check-tool-card-2026-12-14.png`: the tool's genuine output on the shipped `samples/quickstart` sample was turned by `make-session.mjs` into a host-validated v4 session fixture, rendered by the DSH v0.3.0-rc.2 Web UI in an isolated `DSH_HOME`, and captured with Playwright (2026-12-14; capture pipeline: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). The generated older hero, flow and demo images stay in `docs/assets/` for external links.
 
 The README images are generated by [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) (Pillow for the localized hero, hand-written SVG for the structure diagram) and are safe to re-run. The plugin has no UI; the structure diagram uses command-surface tokens, rule/field identifiers and short English annotations. The script probes for a CJK font and aborts instead of rendering tofu boxes.
 
