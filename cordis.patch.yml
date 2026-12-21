@@ -5,6 +5,6 @@
 # resolves the plugin module through the installed package (package.json#main).
 - insert:
     # `id`: stable row identifier used by later layers to override this row.
-    - id: dsh-nurse-record-check
+    - id: perrylink-nurse-record-check
       # `name`: the module the loader imports; resolves to this package entry.
       name: dsh-nurse-record-check
