@@ -6,7 +6,7 @@
 
 # dsh-nurse-record-check
 
-Current version `0.2.25`.
+Current version `0.2.26`.
 
 **Turn one inpatient episode's nursing records into a line-by-line list of reviewable differences — each one naming the clause it comes from.**
 

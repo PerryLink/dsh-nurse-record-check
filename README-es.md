@@ -6,7 +6,7 @@
 
 # dsh-nurse-record-check
 
-Versión actual `0.2.25`.
+Versión actual `0.2.26`.
 
 **Convierte el registro de enfermería de un episodio de hospitalización en una lista de diferencias revisables línea por línea, cada una con la cláusula que la respalda.**
 
