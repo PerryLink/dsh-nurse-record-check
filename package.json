@@ -1,6 +1,6 @@
 {
   "name": "dsh-nurse-record-check",
-  "version": "0.2.26",
+  "version": "0.2.27",
   "description": "面向护理部与护士长的 DeepSeek Harness 纯本地核查插件：依据《病历书写基本规范》等公开文件核对住院护理记录、医嘱与风险评估表的时限、签名与留存完整性，输出逐条复核差异清单。",
   "type": "module",
   "main": "lib/index.mjs",
