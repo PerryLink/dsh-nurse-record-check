@@ -5,7 +5,7 @@
 [中文](README.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Offline local read-only plugin
+DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Axis 1 Execution: Plugin Local-Only (zero plugin egress) · Axis 2 E2E Boundary: `Egress: Unknown (Host-Managed)` (not an `E2E-Airgapped` guarantee)
 <!-- automd:compat -->
 
 <!-- automd:npm-downloads -->
