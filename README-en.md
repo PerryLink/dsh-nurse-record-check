@@ -26,6 +26,13 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Axis 1 Exe
 dsh plugin --profile <name> add dsh-nurse-record-check
 ```
 
+### Try this first after install
+
+> 用自带样例跑一次这项检查，告诉我发现了几条问题、分别是什么级别。
+
+*(Bundled sample: `samples/quickstart/input/NR-001-unsafe.yaml`)*
+
+
 2. Run the bundled quickstart sample (`samples/quickstart/input/NR-001-unsafe.yaml`) in chat:
 
 ```text
