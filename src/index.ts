@@ -77,8 +77,11 @@ async function readMaterial(file: string | undefined, material: string | undefin
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
-  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
-  ;(ctx as { inject?: (deps: string[], cb: (skillCtx: { effect?: (fn: () => () => void, label?: string) => void }) => void) => void }).inject?.(['skills'], (skillCtx) => {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  const fiberSignal = fiber?.signal
+  if (fiber?.isDisposed || fiberSignal?.aborted) return () => {}
+  ;(ctx as { inject?: (deps: string[], cb: (skillCtx: { fiber?: { isDisposed?: boolean; signal?: AbortSignal }; effect?: (fn: () => () => void, label?: string) => void }) => void) => void }).inject?.(['skills'], (skillCtx) => {
+    if (skillCtx.fiber?.isDisposed || skillCtx.fiber?.signal?.aborted) return
     if (typeof skillCtx.effect === 'function') {
       skillCtx.effect(() => {
         const dispose = registerPluginSkill(skillCtx)
@@ -135,26 +138,39 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
       timeoutMs: config.timeoutMs,
       isConcurrencySafe: () => true,
       async execute(args, exec) {
-        const signal =
-          fiberSignal && typeof AbortSignal.any === 'function'
-            ? AbortSignal.any([fiberSignal, exec.signal])
-            : exec.signal
-        const relative = args.rulesFile !== undefined && args.rulesFile.trim() !== '' ? args.rulesFile : config.rulesFile
-        const [material, ruleset] = await Promise.all([
-          readMaterial(args.file, args.material, signal),
-          loadRulesetFile(resolvePackageFile(relative)),
-        ])
-        signal.throwIfAborted()
-        const input = parseMaterial(material.text, material.target)
-        const only = (args.only ?? []).length > 0 ? (args.only as string[]) : config.onlyRules
-        const report = runCheck(input, ruleset, {
-          plugin: name,
-          checkedAt: new Date().toISOString(),
-          disabledRules: config.disabledRules,
-          onlyRules: only,
-          skipNotes: config.skipNotes === '' ? undefined : config.skipNotes,
-        })
-        return buildView(report)
+        const scoped = fiberSignal ? new AbortController() : undefined
+        const onFiberAbort = scoped ? () => scoped.abort(fiberSignal?.reason) : undefined
+        const onExecAbort = scoped ? () => scoped.abort(exec.signal.reason) : undefined
+        if (scoped && fiberSignal && onFiberAbort && onExecAbort) {
+          if (fiberSignal.aborted) scoped.abort(fiberSignal.reason)
+          else if (exec.signal.aborted) scoped.abort(exec.signal.reason)
+          else {
+            fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
+            exec.signal.addEventListener('abort', onExecAbort, { once: true })
+          }
+        }
+        const signal = scoped ? scoped.signal : exec.signal
+        try {
+          const relative = args.rulesFile !== undefined && args.rulesFile.trim() !== '' ? args.rulesFile : config.rulesFile
+          const [material, ruleset] = await Promise.all([
+            readMaterial(args.file, args.material, signal),
+            loadRulesetFile(resolvePackageFile(relative)),
+          ])
+          signal.throwIfAborted()
+          const input = parseMaterial(material.text, material.target)
+          const only = (args.only ?? []).length > 0 ? (args.only as string[]) : config.onlyRules
+          const report = runCheck(input, ruleset, {
+            plugin: name,
+            checkedAt: new Date().toISOString(),
+            disabledRules: config.disabledRules,
+            onlyRules: only,
+            skipNotes: config.skipNotes === '' ? undefined : config.skipNotes,
+          })
+          return buildView(report)
+        } finally {
+          if (onFiberAbort) fiberSignal?.removeEventListener('abort', onFiberAbort)
+          if (onExecAbort) exec.signal.removeEventListener('abort', onExecAbort)
+        }
       },
     }),
   )
