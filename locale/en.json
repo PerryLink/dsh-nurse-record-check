@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Nursing record check",
-    "description": "Turn one inpatient episode's nursing records into a line-by-line list of reviewable differences — each one naming the clause it comes from."
+    "description": "Turn one inpatient episode's nursing records into a line-by-line list of reviewable differences — each one naming the clause it comes from.",
+    "detail": "docs/MARKET-en.md"
   }
 }
